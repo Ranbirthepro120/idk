@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>i have something to ask you</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink: #e8567a;
+    --pink-light: #f7c5d2;
+    --pink-pale: #fdedf1;
+    --cream: #fff8f0;
+    --text: #2a1a20;
+    --muted: #9a7580;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--cream);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  /* soft gradient background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 20%, #ffd6e4 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 80%, #fce4b3 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, #fdf0f4 0%, transparent 70%);
+    background-color: #fff5ee;
+    z-index: 0;
+  }
+
+  /* floating dots */
+  .dots {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.18;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(110vh) scale(0.8); opacity: 0; }
+    10% { opacity: 0.18; }
+    90% { opacity: 0.18; }
+    100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    width: min(480px, 92vw);
+    min-height: 420px;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 3rem 2.5rem;
+    position: relative;
+  }
+  .screen.active { display: flex; }
+
+  /* card */
+  .card {
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 28px;
+    box-shadow: 0 8px 40px rgba(232,86,122,0.10), 0 2px 8px rgba(0,0,0,0.04);
+    animation: cardIn 0.5s cubic-bezier(.3,1.3,.5,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .emoji-big {
+    font-size: 44px;
+    margin-bottom: 1.25rem;
+    display: block;
+    animation: wobble 2.5s ease-in-out infinite;
+  }
+  @keyframes wobble {
+    0%,100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(4deg); }
+  }
+
+  h1 {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+    margin-bottom: 0.75rem;
+  }
+  h1 em { font-style: italic; color: var(--pink); }
+
+  p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 0.5rem;
+  }
+
+  /* main pink button */
+  .btn-main {
+    margin-top: 2rem;
+    background: var(--pink);
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 44px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 20px rgba(232,86,122,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(232,86,122,0.38);
+  }
+  .btn-main:active { transform: scale(0.97); }
+
+  /* the runaway proceed button */
+  #proceed-wrap {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    margin-top: 1.5rem;
+  }
+  #proceed-btn {
+    position: absolute;
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--pink-light);
+    border-radius: 999px;
+    padding: 13px 38px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: left 0.2s cubic-bezier(.4,2,.55,1), top 0.2s cubic-bezier(.4,2,.55,1), box-shadow 0.15s;
+    box-shadow: 0 2px 12px rgba(232,86,122,0.12);
+    transform: translate(-50%, -50%);
+  }
+  #proceed-btn:hover { box-shadow: 0 4px 20px rgba(232,86,122,0.22); }
+
+  #taunt {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    min-height: 20px;
+    font-style: italic;
+    transition: opacity 0.3s;
+  }
+
+  /* page 3 hearts */
+  .hearts-rain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .h-item {
+    position: absolute;
+    top: -40px;
+    font-size: 22px;
+    animation: fall linear infinite;
+    opacity: 0;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    5%   { opacity: 0.7; }
+    95%  { opacity: 0.7; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: var(--pink-light);
+    margin: 1.25rem auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="dots" id="dots"></div>
+
+<div id="app">
+
+  <!-- PAGE 1 -->
+  <div class="screen card active" id="page1">
+    <span class="emoji-big">💌</span>
+    <h1>i have something<br><em>important</em> to ask you</h1>
+    <div class="divider"></div>
+    <p>it's kind of a big deal.<br>click proceed when you're ready.</p>
+    <div id="proceed-wrap">
+      <button id="proceed-btn" onclick="handleProceed()">proceed →</button>
+    </div>
+    <div id="taunt"></div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="screen card" id="page2">
+    <span class="emoji-big" style="animation-duration:1.8s">🃏</span>
+    <h1>ok so you literally just<br>clicked the same button<br><em>10 times</em> for me</h1>
+    <div class="divider"></div>
+    <p>which honestly makes you a bit of a fool 😭<br>speaking of which — it's april fools tomorrow,<br>so let me be <strong style="color:var(--pink); font-weight:500">your</strong> fool instead?</p>
+    <button class="btn-main" onclick="showPage3()">yes, always 💕</button>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="screen card" id="page3">
+    <div class="hearts-rain" id="heartsRain"></div>
+    <span style="font-size:52px; display:block; margin-bottom:1rem; animation: pulse 0.9s infinite alternate; position:relative; z-index:1;">❤️</span>
+    <h1 style="position:relative;z-index:1">yay!! april fools!!</h1>
+    <div class="divider"></div>
+    <p style="position:relative;z-index:1;font-size:15.5px;color:var(--text)">
+      joke's on me — i was already<br>a fool for you the whole time 🃏
+    </p>
+    <p style="position:relative;z-index:1;margin-top:0.75rem">happy april fools 🎉</p>
+  </div>
+
+</div>
+
+<script>
+  // floating background dots
+  const dotsEl = document.getElementById('dots');
+  const colors = ['#f7c5d2','#fce4b3','#f9d4e8','#ffd6b0','#fce8d0'];
+  for (let i = 0; i < 18; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    const size = 20 + Math.random() * 60;
+    d.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${8+Math.random()*14}s;
+      animation-delay:${-Math.random()*20}s;
+    `;
+    dotsEl.appendChild(d);
+  }
+
+  // proceed button logic
+  let clicks = 0;
+  const btn = document.getElementById('proceed-btn');
+  const wrap = document.getElementById('proceed-wrap');
+  const taunt = document.getElementById('taunt');
+
+  const taunts = [
+    "hmm, it moved? weird.", "try again 😌", "almost got it...", "nope 😇",
+    "so close!", "maybe that one?", "getting warmer...", "you got this... maybe",
+    "one more time i promise 🙂", "ok fine. last one."
+  ];
+
+  function centerBtn() {
+    btn.style.transition = 'none';
+    btn.style.left = '50%';
+    btn.style.top = '50%';
+  }
+
+  function handleProceed() {
+    clicks++;
+    if (clicks >= 10) {
+      btn.style.transition = 'left 0.5s cubic-bezier(.4,2,.55,1), top 0.5s cubic-bezier(.4,2,.55,1)';
+      btn.style.left = '50%';
+      btn.style.top = '50%';
+      taunt.textContent = "ok fine. it's right there. go ahead. 😌";
+      btn.onclick = goPage2;
+      return;
+    }
+
+    taunt.textContent = taunts[clicks - 1];
+
+    const wRect = wrap.getBoundingClientRect();
+    const bW = btn.offsetWidth;
+    const bH = btn.offsetHeight;
+    const pad = 30;
+
+    const maxLeft = wRect.width - bW/2 - pad;
+    const minLeft = bW/2 + pad;
+    const maxTop  = wRect.height - bH/2 - pad;
+    const minTop  = bH/2 + pad;
+
+    let nx, ny, tries = 0;
+    const curL = parseFloat(btn.style.left) / 100 * wRect.width || wRect.width/2;
+    const curT = parseFloat(btn.style.top)  / 100 * wRect.height || wRect.height/2;
+
+    do {
+      nx = minLeft + Math.random() * (maxLeft - minLeft);
+      ny = minTop  + Math.random() * (maxTop  - minTop);
+      tries++;
+    } while (tries < 30 && Math.hypot(nx - curL, ny - curT) < 80);
+
+    btn.style.left = nx + 'px';
+    btn.style.top  = ny + 'px';
+  }
+
+  function goPage2() {
+    document.getElementById('page1').classList.remove('active');
+    document.getElementById('page2').classList.add('active');
+  }
+
+  function showPage3() {
+    document.getElementById('page2').classList.remove('active');
+    document.getElementById('page3').classList.add('active');
+    spawnHearts();
+  }
+
+  function spawnHearts() {
+    const container = document.getElementById('heartsRain');
+    const emojis = ['❤️','🩷','💕','💖','🃏'];
+    for (let i = 0; i < 22; i++) {
+      const h = document.createElement('div');
+      h.className = 'h-item';
+      h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      h.style.left = (Math.random()*100) + '%';
+      h.style.animationDuration = (4 + Math.random()*5) + 's';
+      h.style.animationDelay = (Math.random()*4) + 's';
+      h.style.fontSize = (16 + Math.random()*18) + 'px';
+      container.appendChild(h);
+    }
+  }
+
+  // init button position
+  setTimeout(centerBtn, 30);
+
+  // pulse keyframe for page 3
+  const st = document.createElement('style');
+  st.textContent = '@keyframes pulse { from{transform:scale(1)} to{transform:scale(1.2)} }';
+  document.head.appendChild(st);
+</script>
+</body>
+</html>
